@@ -1,4 +1,5 @@
 #include "twinleap/render/Renderer.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 namespace twinleap
@@ -85,23 +86,45 @@ void Renderer::terrain(int x, int y, bool top, bool left, bool right, int theme)
            {float(x * 16), float(y * 16), 16, 16});
 }
 
+void Renderer::backgroundLayer(Sprite image, int layer, float speed, float y, float width, Uint8 alpha)
+{
+    // Atlas rows are 544 x 160. Integer scaling keeps the distant art crisp.
+    constexpr float period = 1088.f;
+    const float scroll = std::round(camera.x * speed);
+    const float start = -scroll - std::floor(-scroll / period) * period - period;
+    for (float x = start; x < width; x += period)
+        sprite(image, {0, float(layer * 160), 544, 160}, {x, y, period, 320}, false, false, alpha);
+}
+
 void Renderer::background(int theme)
 {
-    constexpr Sprite backgrounds[]{Sprite::BackgroundBlue, Sprite::BackgroundGreen,
-                                   Sprite::BackgroundPurple, Sprite::BackgroundBrown};
-    const float offsetX = std::fmod(camera.x * 0.2f, 64.f);
-    const float offsetY = std::fmod(camera.y * 0.2f, 64.f);
-    for (int y = -1; y < 6; ++y)
-        for (int x = -1; x < 9; ++x)
-            sprite(backgrounds[theme % 4], {0, 0, 64, 64},
-                   {float(x * 64) - offsetX, float(y * 64) - offsetY, 64, 64}, false);
-    // Distant silhouettes move more slowly than the playable terrain.
-    for (int i = -1; i < 10; ++i)
+    constexpr Sprite backgrounds[]{Sprite::BackgroundMeadow, Sprite::BackgroundForest, Sprite::BackgroundDusk,
+                                   Sprite::BackgroundEmber, Sprite::BackgroundSummit};
+    constexpr SDL_Color baseColors[]{{159, 195, 168, 255}, {177, 137, 93, 255}, {138, 91, 132, 255},
+                                     {148, 101, 119, 255}, {128, 157, 184, 255}};
+    theme = theme >= 0 && theme < 5 ? theme : 0;
+    SDL_Rect area{};
+    if (!SDL_GetRenderViewport(r, &area))
     {
-        const float x = float(i * 80) - std::fmod(camera.x * 0.45f, 80.f);
-        const float height = 22.f + float((i * i + 3) % 5) * 9.f;
-        rect({x, 270 - height, 78, height}, {80, 90, 115, 255}, false);
-        rect({x, 270 - height, 78, 3}, {125, 145, 160, 255}, false);
+        check(false);
+        return;
+    }
+    const float width = float(area.w), height = float(area.h);
+    rect({0, 0, width, height}, baseColors[theme], false);
+    // Keep the landscape in frame when climbing, including the 240 x 240 split views.
+    const float y = std::round((height - 320.f) * 0.5f - std::clamp(camera.y * 0.12f, -20.f, 20.f));
+    const auto image = backgrounds[theme];
+    backgroundLayer(image, 0, 0.06f, y, width);
+    if (theme == 2 || theme == 4)
+    {
+        backgroundLayer(image, 1, 0.14f, y, width);
+        backgroundLayer(image, 2, 0.25f, y, width);
+        backgroundLayer(image, 3, 0.38f, y, width);
+    }
+    else
+    {
+        backgroundLayer(image, 1, 0.20f, y, width);
+        backgroundLayer(image, 2, 0.38f, y, width);
     }
 }
 } // namespace twinleap

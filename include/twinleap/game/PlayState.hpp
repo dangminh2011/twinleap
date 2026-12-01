@@ -13,7 +13,9 @@ class PlayState
     bool hasCheckpoint{};
     float shake{};
     int theme{};
+    int backgroundTheme{};
     bool splitView{};
+    void renderTerrain(Renderer &r);
     void renderWorld(Renderer &r, bool debug);
 
   public:

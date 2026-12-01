@@ -1,6 +1,6 @@
 # Twinleap
 
-Game platformer co-op hai người trên cùng máy, viết bằng C++17 và SDL3. Cùng vượt hố, đứng lên đầu nhau, giữ nút mở cửa và đến cửa tím để hoàn thành màn. **P1 Gấu mèo** từ `RACCOONSPRITESHEET.png`, **P2 Chim xanh** từ `BIRDSPRITESHEET_Blue.gif`; nền và địa hình pixel art từ Pixel Adventure 1. Âm thanh dùng WAV (SFX và nhạc nền); xem [hướng dẫn thay âm thanh](docs/AUDIO.md).
+Game platformer co-op hai người trên cùng máy, viết bằng C++17 và SDL3. Cùng vượt hố, đứng lên đầu nhau, giữ nút mở cửa và đến cửa tím để hoàn thành màn. **P1 Gấu mèo** từ `RACCOONSPRITESHEET.png`, **P2 Chim xanh** từ `BIRDSPRITESHEET_Blue.gif`; nền parallax của Ansimuz (CC0), địa hình và gai từ Pixel Adventure 1. Âm thanh dùng WAV (SFX và nhạc nền); xem [hướng dẫn thay âm thanh](docs/AUDIO.md).
 
 Windows x64 là nền tảng chính. Linux/macOS được giữ làm nền tảng hỗ trợ bổ sung.
 
@@ -96,12 +96,12 @@ Với Ninja, executable nằm ngay trong thư mục build. Script Windows phía 
 
 ## Năm màn
 
-1. Meadow Steps: nền xanh lam, đất cỏ xanh; làm quen chạy/nhảy, hố ba tile và đường platform lấy xu thưởng.
-2. Amber Passage: nền xanh lá, đất cam; người thứ nhất giữ nút cam, người thứ hai qua cửa rồi giữ nút bên kia để đổi vai. Có platform và xu thưởng sau cửa.
-3. Lavender Summit: nền tím, đất cỏ hồng; dùng đầu đồng đội để lên bức tường bốn tile. Người trên giữ nút mở lối dưới cho người còn lại, sau đó cùng xuống bên phải. Có checkpoint trên đỉnh và xu phía trên platform.
-4. Ironworks Relay: nền nâu và địa hình kim loại; hai cặp cửa cam/xanh, gai, one-way, checkpoint và đường lấy xu thưởng sau cửa cuối.
+1. Meadow Steps: rừng xanh ban ngày, đất cỏ xanh; làm quen chạy/nhảy, hố ba tile và đường platform lấy xu thưởng.
+2. Amber Passage: rừng tông ấm, đất cam; người thứ nhất giữ nút cam, người thứ hai qua cửa rồi giữ nút bên kia để đổi vai. Có platform và xu thưởng sau cửa.
+3. Lavender Summit: núi tím lúc chạng vạng, đất cỏ hồng; dùng đầu đồng đội để lên bức tường bốn tile. Người trên giữ nút mở lối dưới cho người còn lại, sau đó cùng xuống bên phải. Có checkpoint trên đỉnh và xu phía trên platform.
+4. Ironworks Relay: rừng màu than hồng và địa hình kim loại; hai cặp cửa cam/xanh, gai, one-way, checkpoint và đường lấy xu thưởng sau cửa cuối.
 
-5. Last Ascent: màn dài nhất (192 × 18 tile, dài gấp 3,84 lần màn 4), thời gian tham khảo 300 giây. Ba cửa tiếp sức với nút ở hai phía, hai chuỗi bệ hẹp trên gai, hố rộng có bệ giữa và tháp bốn tile cần đứng lên đầu đồng đội. Bốn checkpoint chia sẻ giúp luyện từng chặng; xu thưởng nằm trên đường nhảy khó. Chọn dòng thứ năm trong Select Level.
+5. Last Ascent: núi xanh tông lạnh; màn dài nhất (192 × 18 tile, dài gấp 3,84 lần màn 4), thời gian tham khảo 300 giây. Ba cửa tiếp sức với nút ở hai phía, hai chuỗi bệ hẹp trên gai, hố rộng có bệ giữa và tháp bốn tile cần đứng lên đầu đồng đội. Bốn checkpoint chia sẻ giúp luyện từng chặng; xu thưởng nằm trên đường nhảy khó. Chọn dòng thứ năm trong Select Level.
 
 ## Hình ảnh và asset
 
@@ -114,7 +114,7 @@ assets/
 ├── characters/
 │   ├── raccoon/     # P1: idle, run, jump, fall (.bmp)
 │   └── bird/        # P2: idle, run, jump, fall (.bmp)
-├── backgrounds/     # 4 nền (.bmp)
+├── backgrounds/     # 5 atlas nền parallax (.bmp), giấy phép Ansimuz
 ├── terrain/         # atlas địa hình (.bmp)
 ├── traps/           # gai (.bmp)
 ├── maps/            # 5 màn (.txt)
@@ -122,6 +122,8 @@ assets/
     ├── sfx/         # 4 WAV Kenney + coin do người dùng cung cấp
     └── music/       # background.wav phát lặp
 ```
+
+Năm nền dùng các lớp rừng/núi cuộn với tốc độ khác nhau, lặp liền mạch theo camera và tự phủ vùng nhìn khi chia màn. Palette riêng từng map được lưu trong BMP; menu dùng nền Meadow. Nền chọn độc lập với atlas địa hình.
 
 Đã bỏ ZIP, toàn bộ PNG nguồn dư và script chuyển đổi không còn dùng. BMP là asset chính để chỉnh sửa/thay thế. Xem [quy ước asset](assets/README.md) và [nguồn hình ảnh](assets/CREDITS.md). Build tự copy cả `assets/` kể cả khi chỉ sửa dữ liệu; ZIP có cùng cấu trúc. Thiếu/hỏng asset sẽ báo lỗi và thoát sạch.
 
@@ -154,7 +156,7 @@ par: 45
 
 ## Kiểm thử
 
-CTest gồm 5 test: parser với dữ liệu sai và cả năm màn, vật lý (nhảy, coyote, buffer, one-way, carry), nút/cửa, gameplay (exit, chết/hồi sinh, checkpoint, audio dummy), và render asset bằng software renderer không cần cửa sổ. Test render kiểm tra bốn theme, trạng thái nhân vật, lật hướng và độ mờ, đồng thời xuất `render-preview-1.bmp` đến `render-preview-4.bmp` trong thư mục build. `twinleap --smoke` tự mở màn đầu rồi thoát sau 31 frame.
+CTest gồm 5 test: parser với dữ liệu sai và cả năm màn, vật lý (nhảy, coyote, buffer, one-way, carry), nút/cửa, gameplay (exit, chết/hồi sinh, checkpoint, audio dummy), và render asset bằng software renderer không cần cửa sổ. Test render kiểm tra cả năm map, trạng thái nhân vật, lật hướng, độ mờ và chia/gộp màn; xuất `render-preview-1.bmp` đến `render-preview-5.bmp` cùng ảnh split. Năm nền được kiểm tra phủ kín ở camera âm/xa và viewport chung/chia đôi; ảnh `render-background-1.bmp` đến `render-background-5.bmp` cùng `render-background-split.bmp` nằm trong thư mục build. `twinleap --smoke` tự mở màn đầu rồi thoát sau 31 frame.
 
 Checklist kiểm tra thủ công:
 

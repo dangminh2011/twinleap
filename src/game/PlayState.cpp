@@ -13,6 +13,7 @@ bool PlayState::load(const std::string &path, std::string &error)
         return false;
     const auto filename = std::filesystem::path(path).stem().string();
     theme = filename.rfind("02_", 0) == 0 ? 1 : filename.rfind("03_", 0) == 0 ? 2 : filename.rfind("04_", 0) == 0 ? 3 : 0;
+    backgroundTheme = filename.rfind("05_", 0) == 0 ? 4 : theme;
     players = {};
     for (size_t i = 0; i < 2; ++i)
         players[i].pos = players[i].previous = level.spawn[i];
@@ -140,23 +141,26 @@ void PlayState::update(const std::array<PlayerInput, 2> &input, float dt, Sfx &s
         }
     particles.update(dt);
 }
-void PlayState::renderWorld(Renderer &r, bool debug)
+void PlayState::renderTerrain(Renderer &r)
 {
-    if (shake > 0)
-    {
-        r.camera.x += std::sin(time * 130) * 2;
-        r.camera.y += std::cos(time * 157) * 2;
-    }
-    r.background(theme);
-    for (int y = 0; y < level.height; ++y)
+    // Continue the ground visually below short maps, using the current view and shaken camera.
+    const float viewHeight = splitView ? 240.f : 270.f;
+    const int lastRow = std::max(level.height, int(std::ceil((r.camera.y + viewHeight) / 16.f)) + 1);
+    const auto visualTile = [&](int x, int y) {
+        if (y < level.height)
+            return level.tileAt(x, y);
+        const char base = level.tileAt(x, level.height - 1);
+        return base == '#' || base == '^' ? '#' : '.';
+    };
+    for (int y = 0; y < lastRow; ++y)
         for (int x = 0; x < level.width; ++x)
         {
             float px = float(x * 16), py = float(y * 16);
-            char c = level.tileAt(x, y);
+            char c = visualTile(x, y);
             if (c == '#')
             {
-                r.terrain(x, y, level.tileAt(x, y - 1) != '#', level.tileAt(x - 1, y) != '#',
-                          level.tileAt(x + 1, y) != '#', theme);
+                r.terrain(x, y, y < level.height && visualTile(x, y - 1) != '#', visualTile(x - 1, y) != '#',
+                          visualTile(x + 1, y) != '#', theme);
             }
             if (c == '=')
             {
@@ -166,6 +170,16 @@ void PlayState::renderWorld(Renderer &r, bool debug)
             if (c == '^')
                 r.sprite(Sprite::Spikes, {0, 0, 16, 16}, {px, py, 16, 16});
         }
+}
+void PlayState::renderWorld(Renderer &r, bool debug)
+{
+    if (shake > 0)
+    {
+        r.camera.x += std::sin(time * 130) * 2;
+        r.camera.y += std::cos(time * 157) * 2;
+    }
+    r.background(backgroundTheme);
+    renderTerrain(r);
     for (const auto &o : level.objects)
     {
         auto b = o.box;

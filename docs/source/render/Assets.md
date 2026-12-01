@@ -48,8 +48,9 @@ Surface là dữ liệu ảnh tạm trong RAM; texture là tài nguyên dùng đ
 
 ## load(renderer)
 
-Danh sách names chứa 14 đường dẫn không đuôi: 8 strip nhân vật, terrain,
-spikes và 4 nền. Thứ tự phải khớp enum Sprite trong header.
+Danh sách names chứa 15 đường dẫn không đuôi: 8 strip nhân vật, terrain,
+spikes và 5 atlas nền meadow/forest/dusk/ember/summit. Mảng có kích thước
+theo Sprite::Count; thứ tự phải khớp enum Sprite trong header.
 Tìm root lần lượt tại ./assets, cạnh executable và thư mục cha executable;
 chọn ứng viên có characters/raccoon/idle.bmp. File mốc này tồn tại chưa chứng
 minh đủ cả bộ; các ảnh tiếp theo vẫn được kiểm tra khi đọc.
@@ -77,6 +78,10 @@ Header cấm sao chép Assets để tránh hai đối tượng hủy cùng textu
 
 Renderer::character chọn `player*4+state`; bốn trạng thái mỗi người phải giữ
 idle/run/jump/fall đúng thứ tự. Thêm ảnh cần sửa enum, mảng names và nơi dùng.
+Atlas nền dùng hàng 544 × 160: ba hàng cho meadow/forest/ember, bốn hàng
+cho dusk/summit. Giữ kích thước hàng và magenta color key khi thay BMP;
+Renderer::background cắt từng hàng rồi phóng nearest 2×. Palette đã nằm
+trong ảnh. Nguồn Ansimuz CC0 và giấy phép được ghi tại [CREDITS](../../../assets/CREDITS.md).
 Hàm load được thiết kế dùng một lần trong vòng đời Assets; gọi lại trên đối tượng
 đã nạp không có bước dọn texture cũ trong code hiện tại.
 

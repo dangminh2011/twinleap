@@ -29,11 +29,22 @@ void MenuState::render(Renderer &r, Screen screen, int choice, const std::vector
     }
     if (screen == Screen::Select)
     {
+        const float height = float(files.size() * 18) + 16;
+        r.rect({62, 86, 356, height + 4}, {38, 66, 72, 255}, false);
+        r.rect({64, 88, 352, height}, {218, 233, 215, 255}, false);
         for (size_t i = 0; i < files.size(); ++i)
-            r.centered(100 + float(i * 18), files[i]);
+        {
+            const float y = 100 + float(i * 18);
+            const bool selected = int(i) == choice;
+            const SDL_Color color = selected ? SDL_Color{255, 218, 112, 255} : SDL_Color{28, 49, 57, 255};
+            if (selected)
+            {
+                r.rect({76, y - 4, 328, 16}, {38, 66, 72, 255}, false);
+                r.text(84, y, ">", color);
+            }
+            r.text((480 - float(files[i].size() * 8)) / 2, y, files[i], color);
+        }
     }
-    if (screen == Screen::Select)
-        r.text(15, 100 + float(choice * 18), ">");
     if (screen == Screen::Controls)
     {
         r.centered(105, "P1: A / D + W or Space");

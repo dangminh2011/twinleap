@@ -11,7 +11,7 @@ enum class Sprite : std::size_t
 {
     RaccoonIdle, RaccoonRun, RaccoonJump, RaccoonFall,
     BirdIdle, BirdRun, BirdJump, BirdFall,
-    Terrain, Spikes, BackgroundBlue, BackgroundGreen, BackgroundPurple, BackgroundBrown,
+    Terrain, Spikes, BackgroundMeadow, BackgroundForest, BackgroundDusk, BackgroundEmber, BackgroundSummit,
     Count
 };
 

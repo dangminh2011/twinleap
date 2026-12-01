@@ -91,7 +91,8 @@ void background(int theme = 0);
 
 terrain: x/y là chỉ số tile; top/left/right báo cạnh đang lộ;
 theme chọn vùng atlas. PlayState truyền từ các ô lân cận.
-background: theme chọn nền 0–3; sử dụng camera đang lưu để tính parallax.
+background: theme chọn nền 0–4, độc lập với theme địa hình; sử dụng camera
+đang lưu và viewport hiện tại để tính parallax.
 App và PlayState gọi. Ví dụ `r.background(0); r.terrain(3,5,true,false,false,0);`.
 
 ### Các hàm SDL/STL bên dưới wrapper
@@ -103,12 +104,13 @@ App và PlayState gọi. Ví dụ `r.background(0); r.terrain(3,5,true,false,fal
 | `SDL_RenderLine(r,x1,y1,x2,y2)` | bool; vẽ đường |
 | `SDL_RenderDebugText(r,x,y,s)` | bool; vẽ font debug |
 | `SDL_SetRenderViewport(r,area)` | bool; đặt vùng vẽ |
+| `SDL_GetRenderViewport(r,&area)` | bool; lấy kích thước vùng nhìn để phủ nền |
 | `SDL_SetTextureAlphaMod(texture,alpha)` | bool; đặt độ mờ cho texture |
 | `SDL_RenderTextureRotated(...)` | bool; vẽ vùng texture có góc/lật; ở đây góc=0 |
 | `assets.get(image)` | SDL_Texture* thuộc Assets; không tự hủy |
 | `std::round(value)` | Làm tròn vị trí sprite để giữ pixel rõ |
 | `std::abs(velocityX)` | Tốc độ không xét hướng, chọn idle/run |
-| `std::fmod(value,period)` | Phần dư float, tạo nền lặp |
+| `std::floor(value)` | Làm tròn xuống để chuẩn hóa offset lặp, kể cả camera âm |
 | `std::strlen(s)` | Số byte chuỗi C, dùng tính bề rộng chữ ASCII |
 | `SDL_GetError()` / `SDL_Log(...)` | Lấy lỗi và ghi log trong check |
 
@@ -165,10 +167,19 @@ hoặc thân. Đích luôn `(x*16,y*16,16,16)`.
 
 ## background(theme)
 
-Chọn một trong bốn ảnh nền, lặp ô 64px phủ vùng nhìn.
-Offset theo camera*0,2 tạo lớp nền di chuyển chậm. Các khối silhouette
-dùng camera*0,45 tạo lớp gần hơn. Cả hai vẽ world=false vì đã tự tính parallax;
-trừ camera thêm lần nữa sẽ làm nền cuộn sai.
+Chọn một trong năm atlas Meadow/Forest/Dusk/Ember/Summit (0–4), tương ứng
+map 01–05; menu dùng 0. Mỗi hàng nguồn 544 × 160 chứa một lớp rừng hoặc núi,
+phóng nearest 2× thành 1088 × 320. Rừng có ba lớp, núi có bốn lớp; các lớp
+di chuyển với tốc độ khác nhau để tạo chiều sâu. Palette đã nằm trong BMP,
+không đổi màu texture lúc vẽ.
+
+Helper nội bộ backgroundLayer lặp lớp theo chiều ngang, chuẩn hóa offset
+cho camera âm hoặc xa và căn dọc theo vùng nhìn. Kích thước viewport được
+đọc từ SDL: 480 × 270 khi camera chung, 240 × 240 khi chia màn. Vùng nhìn
+cắt phần dư nên cảnh không kéo giãn khi chia đôi. Nền trời phủ kín trước
+các lớp trong suốt; không còn các khối silhouette giống nền đứng được.
+Các lớp vẽ world=false vì đã tự tính parallax; trừ camera thêm lần nữa
+sẽ làm nền cuộn sai.
 
 ## Debug và bài tập
 

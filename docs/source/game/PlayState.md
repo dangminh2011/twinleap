@@ -71,13 +71,15 @@ Physics, Entities, Camera, Particles, Renderer và Sfx.
 | checkpoint/hasCheckpoint | Điểm hồi sinh chung |
 | camera | Góc nhìn chung đang lưu |
 | splitView | Đang chia màn hay không |
-| theme | Chọn nền/địa hình |
+| theme | Chọn atlas địa hình |
+| backgroundTheme | Chọn nền parallax riêng của từng map |
 | particles/shake | Hạt và thời gian rung còn lại |
 
 ## load(path, error)
 
 Gọi level.load; thất bại trả false ngay. Thành công chọn theme bằng tiền tố
-02_/03_/04_ tương ứng 1/2/3, file khác mặc định 0.
+02_/03_/04_ tương ứng 1/2/3, file khác mặc định 0. backgroundTheme dùng cùng
+giá trị, riêng 05_ chọn 4 (Summit) trong khi địa hình vẫn dùng 0.
 Reset players, đặt pos và previous về spawn; reset điểm, chết, time, shake,
 complete, checkpoint flag, splitView, particles và camera. Âm thanh thuộc App
 nên mute/nhạc không bị tạo lại khi load. Reset checkpoint flag đủ để tọa độ
@@ -141,10 +143,19 @@ Sau đó kẹp X của người Alive theo camera, nhưng dùng previous để t
 người hồi sinh ở xa vào địa hình khác. Không kẹp Y, cho phép rơi xuống hố.
 Cuối cùng particles.update(dt).
 
+## renderTerrain(r)
+
+Vẽ solid, one-way và gai. Nếu đáy map còn nằm trong khung nhìn, lặp các tile
+thân đất xuống mép dưới viewport (270px hoặc 240px khi chia màn). Cột có
+`#` hoặc `^` ở hàng cuối được nối đất bên dưới; cột `.` giữ khoảng hố.
+Số hàng dựa trên camera render sau khi rung, có thêm một hàng đệm để tránh
+khe hở khi làm tròn pixel. Các hàng nối dùng tile thân, không thêm mặt cỏ.
+Đây là dữ liệu vẽ tạm; Level và va chạm vẫn lấy từ file map.
+
 ## renderWorld(r, debug)
 
 Nếu shake còn thì cộng sin/cos biên độ 2 vào camera render, không sửa pos.
-Vẽ theo thứ tự: background → tile solid/one-way/gai → objects → exit
+Vẽ theo thứ tự: background → renderTerrain → objects → exit
 → nhân vật còn sống → hitbox/vector debug → particles.
 Cửa mở vẽ còn một dải rộng 2px; cửa đóng vẽ toàn ô.
 Xu active không vẽ; cờ đổi màu; nút hạ thấp khi được giữ.

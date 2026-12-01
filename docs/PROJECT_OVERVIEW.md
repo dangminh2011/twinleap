@@ -171,7 +171,8 @@ Nguồn: [PlayState.cpp](../src/game/PlayState.cpp), [PlayState.hpp](../include/
 
 `load()` gọi parser, chọn theme theo tên file, đặt hai người ở spawn, reset
 điểm/deaths/time, checkpoint, particles, camera, splitView. Màn 02/03/04
-có theme riêng; 01 và 05 dùng mặc định.
+có địa hình riêng; 01 và 05 dùng địa hình mặc định. backgroundTheme chọn
+năm nền parallax riêng cho map 01–05; menu dùng nền Meadow của map 01.
 
 `update()` ghép các module theo thứ tự sau:
 
@@ -267,7 +268,7 @@ Complete, Congrats, Error. Screen::Play không cần menu phủ lên.
 
 Nguồn: [Assets.cpp](../src/render/Assets.cpp), [Renderer.cpp](../src/render/Renderer.cpp).
 
-Assets::load tìm thư mục assets, đọc 14 BMP thành SDL_Surface, đặt magenta
+Assets::load tìm thư mục assets, đọc 15 BMP thành SDL_Surface, đặt magenta
 RGB(255,0,255) làm trong suốt, tạo SDL_Texture rồi hủy surface tạm.
 Texture dùng nearest filtering để giữ pixel sắc nét, blend để vẽ mờ.
 get(Sprite) trả texture; destructor hủy texture đã nạp.
@@ -359,7 +360,7 @@ render-preview-*.bmp trong build-windows; có thể xóa, lần test sau sẽ t�
 | Đường dẫn | Vai trò |
 |---|---|
 | src/, include/ | Code cần học và sửa |
-| assets/ | 14 BMP, 5 map, 5 SFX WAV, 1 WAV nhạc, thông tin nguồn/giấy phép |
+| assets/ | 15 BMP, 5 map, 5 SFX WAV, 1 WAV nhạc, thông tin nguồn/giấy phép |
 | tests/ | Code kiểm thử, cần giữ để phát hiện lỗi khi sửa |
 | docs/, README.md | Hướng dẫn học, build và dùng game |
 | CMakeLists.txt, CMakePresets.json | Cấu hình build, preset Visual Studio |

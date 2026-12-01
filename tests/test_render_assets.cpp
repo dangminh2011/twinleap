@@ -4,6 +4,61 @@
 #include <array>
 #include <cstdio>
 
+namespace
+{
+bool backgroundCoversViewport(SDL_Surface *surface, const SDL_Rect &view, int theme,
+                              twinleap::Vec2 camera)
+{
+    for (int y = view.y; y < view.y + view.h; ++y)
+        for (int x = view.x; x < view.x + view.w; ++x)
+        {
+            Uint8 red{}, green{}, blue{}, alpha{};
+            if (!SDL_ReadSurfacePixel(surface, x, y, &red, &green, &blue, &alpha))
+                return false;
+            if ((red == 255 && green == 0 && blue == 255) || alpha != 255)
+            {
+                std::fprintf(stderr, "Background %d left a gap at (%d,%d), camera (%g,%g), view %dx%d\n",
+                             theme, x, y, double(camera.x), double(camera.y), view.w, view.h);
+                return false;
+            }
+        }
+    return true;
+}
+
+bool checkBackgrounds(twinleap::Renderer &renderer, SDL_Renderer *software, SDL_Surface *surface)
+{
+    constexpr std::array<SDL_Rect, 2> views{{{0, 0, 480, 270}, {240, 30, 240, 240}}};
+    constexpr std::array<twinleap::Vec2, 3> cameras{{{0, 0}, {-97.5f, -47.25f}, {3071.5f, 512.25f}}};
+    for (int theme = 0; theme < 5; ++theme)
+        for (const auto &view : views)
+            for (const auto &camera : cameras)
+            {
+                // The sentinel exposes uncovered seams, including wraparound and split-view edges.
+                renderer.viewport(nullptr);
+                if (!SDL_SetRenderDrawColor(software, 255, 0, 255, 255) || !SDL_RenderClear(software))
+                    return false;
+                renderer.viewport(&view);
+                renderer.camera = camera;
+                renderer.background(theme);
+                if (renderer.failed || !SDL_RenderPresent(software) ||
+                    !backgroundCoversViewport(surface, view, theme, camera))
+                    return false;
+                if (view.w == 480 && camera.x == 0)
+                {
+                    const auto preview = "render-background-" + std::to_string(theme + 1) + ".bmp";
+                    if (!SDL_SaveBMP(surface, preview.c_str()))
+                        return false;
+                }
+                if (view.w == 240 && theme == 4 && camera.x > 3000 &&
+                    !SDL_SaveBMP(surface, "render-background-split.bmp"))
+                    return false;
+            }
+    renderer.viewport(nullptr);
+    renderer.camera = {};
+    return !renderer.failed;
+}
+} // namespace
+
 int main(int argc, char **argv)
 {
     if (argc != 2 || !SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy") || !SDL_Init(0))
@@ -14,9 +69,9 @@ int main(int argc, char **argv)
     if (software)
     {
         twinleap::Renderer renderer(software);
-        passed = renderer.assets.load(software);
-        constexpr std::array<const char *, 4> files{
-            "01_first_steps.txt", "02_buttons.txt", "03_tower.txt", "04_gauntlet.txt"};
+        passed = renderer.assets.load(software) && checkBackgrounds(renderer, software, surface);
+        constexpr std::array<const char *, 5> files{
+            "01_first_steps.txt", "02_buttons.txt", "03_tower.txt", "04_gauntlet.txt", "05_last_ascent.txt"};
         for (std::size_t i = 0; passed && i < files.size(); ++i)
         {
             twinleap::PlayState game;

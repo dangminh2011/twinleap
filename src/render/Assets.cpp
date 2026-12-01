@@ -14,10 +14,11 @@ Assets::~Assets()
 
 bool Assets::load(SDL_Renderer *renderer)
 {
-    constexpr std::array<const char *, 14> names{
+    constexpr std::array<const char *, static_cast<std::size_t>(Sprite::Count)> names{
         "characters/raccoon/idle", "characters/raccoon/run", "characters/raccoon/jump", "characters/raccoon/fall",
         "characters/bird/idle", "characters/bird/run", "characters/bird/jump", "characters/bird/fall",
-        "terrain/terrain", "traps/spikes", "backgrounds/blue", "backgrounds/green", "backgrounds/purple", "backgrounds/brown"};
+        "terrain/terrain", "traps/spikes", "backgrounds/meadow", "backgrounds/forest", "backgrounds/dusk",
+        "backgrounds/ember", "backgrounds/summit"};
     std::vector<std::filesystem::path> roots{"assets"};
     if (const char *base = SDL_GetBasePath())
     {

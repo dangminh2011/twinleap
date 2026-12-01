@@ -5,14 +5,15 @@
 ## Tra cứu hàm và lời gọi sử dụng
 
 `int main(int argc,char **argv)` nhận thư mục map, trả 0 nếu passed=true,
-1 nếu có lỗi thiết lập/vẽ/kiểm tra. Không có helper project định nghĩa trong file;
-test phối hợp các phương thức Renderer/PlayState/Sfx.
+1 nếu có lỗi thiết lập/vẽ/kiểm tra. Hai helper nội bộ `checkBackgrounds` và
+`backgroundCoversViewport` kiểm tra nền; main phối hợp Renderer/PlayState/Sfx.
 
 | Hàm SDL được gọi | Tham số / kết quả |
 |---|---|
 | `SDL_SetHint(...,"dummy")`, `SDL_Init(0)` | bool; chuẩn bị audio giả/SDL không mở video |
 | `SDL_CreateSurface(480,270,RGBA32)` | Surface* hoặc nullptr; vùng RAM nhận ảnh |
 | `SDL_CreateSoftwareRenderer(surface)` | Renderer* hoặc nullptr; vẽ vào surface |
+| `SDL_SetRenderDrawColor(...)`, `SDL_RenderClear(software)` | bool; xóa surface bằng màu sentinel trước khi thử nền |
 | `SDL_RenderPresent(software)` | bool; hoàn tất lượt render cần kiểm tra |
 | `SDL_SaveBMP(surface,path)` | bool; ghi ảnh ra file, false làm test thất bại |
 | `SDL_GetRenderViewport(software,&viewport)` | bool; ghi Rect viewport hiện tại qua tham số đầu ra |
@@ -44,10 +45,19 @@ passed lưu kết quả; mã thoát 0 là đạt, 1 là lỗi.
 
 ## Theme và animation
 
-Nạp assets, lần lượt map 01–04. Đặt time=0,25 để chọn frame xác định,
+Sau khi nạp assets, checkBackgrounds thử cả năm nền với viewport 480 × 270
+và viewport bên phải (240,30,240,240). Mỗi nền được vẽ tại camera (0,0),
+(-97,5;-47,25) và (3071,5;512,25), bao gồm offset lẻ để bắt lỗi làm tròn/lặp.
+Trước mỗi lượt xóa toàn surface bằng magenta; backgroundCoversViewport đọc
+từng pixel trong viewport, yêu cầu không còn sentinel và alpha=255. Cách này
+phát hiện pixel viewport chưa được phủ mà không gắn test với màu cụ thể của tranh nền.
+Nền trời đặc có thể che lỗi thiếu lớp; xem ảnh preview để kiểm tra mép lặp của cảnh.
+Lưu render-background-1.bmp tới render-background-5.bmp và render-background-split.bmp.
+
+Tiếp theo lần lượt map 01–05. Đặt time=0,25 để chọn frame xác định,
 vẽ game có debug. Vẽ thêm hai người với bốn state idle/run/jump/fall,
 hướng trái/phải, mờ tại exit. Kiểm tra failed/RenderPresent rồi lưu
-render-preview-1.bmp tới render-preview-4.bmp.
+render-preview-1.bmp tới render-preview-5.bmp.
 Lệnh vẽ thành công chưa chứng minh sprite đẹp; ảnh để xem thủ công.
 
 ## Chia/gộp màn

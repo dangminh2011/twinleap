@@ -31,14 +31,28 @@ levels và assets/runtime đã được thay thế. Đặc tả gốc giữ tạ
   180px dọc, gộp khi về trong 320px/140px. Hai vùng 240 × 240 dưới HUD.
   Trả viewport đầy đủ trước khi vẽ HUD/menu.
 - UI ASCII tiếng Anh phù hợp font debug; tài liệu tiếng Việt.
+- Khi map thấp hơn khung nhìn, render nối phần thân đất từ hàng cuối xuống
+  đáy viewport hiện tại. Cột cuối là đất hoặc gai có nền đất phía dưới;
+  cột trống vẫn là hố. Phần nối chỉ là hình ảnh, dùng cùng atlas địa hình.
+- Select Level dùng chữ xanh đen trên khung sáng; dòng chọn nền xanh đậm,
+  chữ vàng để giữ tương phản trên nền rừng parallax.
 
 ## Asset và âm thanh
 
 - Map gốc trong assets/maps, gồm năm màn; App quét và sắp theo tên file.
-  Màn 05 dài 192 × 18 tile, có bốn checkpoint, dùng theme mặc định.
-- 14 BMP: P1 gấu mèo, P2 chim xanh, bốn nền, terrain và spikes.
+  Màn 05 dài 192 × 18 tile, có bốn checkpoint, giữ địa hình mặc định và nền Summit riêng.
+- 15 BMP: P1 gấu mèo, P2 chim xanh, năm atlas nền, terrain và spikes.
   Cell 32 × 32 vẽ 24 × 24; hitbox 12 × 14; magenta color key, nearest filtering.
   Idle 4 frame, run 8 frame, jump/fall 1 frame.
+- Nền dùng Forest Background/Mountain at Dusk Background của Ansimuz (CC0);
+  nguồn và giấy phép tại assets/CREDITS.md và assets/backgrounds/LICENSE-Ansimuz.txt.
+  Năm palette được lưu sẵn trong meadow/forest/dusk/ember/summit.bmp, ứng với
+  map 01–05; menu dùng Meadow. backgroundTheme tách khỏi theme địa hình.
+  Mỗi hàng atlas 544 × 160, ba lớp rừng hoặc bốn lớp núi. Lớp nguồn rộng 272
+  được lặp hai lần, lớp rộng 544 giữ nguyên; chỉ phóng 2× khi render.
+  Lặp ngang với offset chuẩn hóa cho camera âm/xa, căn dọc và cắt theo viewport
+  hiện tại để phủ cả camera chung lẫn hai vùng 240 × 240. Thay nền ô 64px
+  cùng silhouette khối cũ; giữ toàn bộ thay đổi trong render và asset.
 - Assets sở hữu texture, hủy trước renderer. Thiếu hình là lỗi startup.
   CMake copy toàn bộ assets cạnh executable mỗi lần build; chỉ sửa bản gốc.
 - Sfx nạp năm WAV và một WAV nhạc, chuyển mono float32 44100 Hz,

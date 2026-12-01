@@ -14,7 +14,7 @@ void MenuState::render(Renderer &r, Screen screen, int choice,
 |---|---|
 | r | Nhận lệnh vẽ, có thể đổi trạng thái render/failed |
 | screen | Chọn nhánh UI; truyền theo giá trị, không bị hàm đổi màn |
-| choice | Dòng chọn từ 0; hàm chỉ vẽ dấu >, không điều hướng |
+| choice | Dòng chọn từ 0; hàm vẽ dấu > và tô dòng Select, không điều hướng |
 | files | Các tên màn đã chuẩn bị; chỉ đọc khi vẽ Select |
 | game | Chỉ đọc score/deaths/time để vẽ Complete |
 
@@ -55,7 +55,7 @@ Lambda bắt r và choice từ phạm vi ngoài bằng tham chiếu.
 | Screen | Nội dung |
 |---|---|
 | Menu | Start, Select Level, Controls, Quit; nhân vật trang trí |
-| Select | Các tên files, dấu > theo choice |
+| Select | Khung nền sáng, tên files màu xanh đen; dòng chọn nền xanh đậm, chữ và dấu > màu vàng |
 | Controls | Phím của P1/P2, pad và các phím chung |
 | Pause | Khung phủ game, Resume/Restart/Menu |
 | Complete | Điểm, deaths, thời gian; nhắc sang màn |

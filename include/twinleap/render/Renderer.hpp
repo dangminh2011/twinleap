@@ -8,6 +8,7 @@ namespace twinleap
 class Renderer
 {
     SDL_Renderer *r;
+    void backgroundLayer(Sprite image, int layer, float speed, float y, float width, Uint8 alpha = 255);
 
   public:
     Assets assets;
